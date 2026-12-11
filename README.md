@@ -137,6 +137,7 @@ Install Docker Engine and, for Compose deployments, the Docker Compose plugin.
 Clone the repository:
 
 ```bash
+git clone https://github.com/wydler/self-hosted-github-runner-docker.git /opt/containers/self-hosted-github-runner-docker
 git -C /opt/containers/self-hosted-github-runner-docker checkout $(git -C /opt/containers/self-hosted-github-runner-docker tag | tail -1)
 cd /opt/containers/self-hosted-github-runner-docker
 ```
