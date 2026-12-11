@@ -370,7 +370,20 @@ if [[ -z "$MY_RUNNER_GROUP" ]]; then
     exit_with_failure "GitHub Runner Group is required!"
 fi
 
-MY_RUNNER_LABELS=${RUNNER_LABELS},${IMAGE_VERSION}
+# Ubuntu Slim does not define IMAGE_UBUNTU_VERSION, so use its image label.
+MY_RUNNER_OS_LABEL="ubuntu-${IMAGE_UBUNTU_VERSION:-slim}"
+case "$(uname -m)" in
+    aarch64|arm64)
+        MY_RUNNER_OS_LABEL+="-arm64"
+        ;;
+    amd64|x86_64)
+        ;;
+    *)
+        exit_with_failure "Unsupported CPU architecture '$(uname -m)'"
+        ;;
+esac
+
+MY_RUNNER_LABELS="${RUNNER_LABELS},${IMAGE_VERSION},${MY_RUNNER_OS_LABEL}"
 if [[ -z "$MY_RUNNER_LABELS" ]]; then
     exit_with_failure "GitHub Runner Labels are required!"
 fi
@@ -407,8 +420,8 @@ esac
 github_validate_runner_group "${MY_RUNNER_GROUP}"
 
 # Use the container hostname as the unique GitHub Actions Runner name.
-# In Docker Swarm the hostname is generated from the unique task ID, preventing runner name collisions across redeployments.
-MY_RUNNER_NAME=${HOSTNAME}
+# A prefix can be configured for environments such as Docker Compose.
+MY_RUNNER_NAME="${RUNNER_NAME_PREFIX:-}${HOSTNAME}"
 
 # Check allowed characters
 if [[ ! "$MY_RUNNER_NAME" =~ ^[a-zA-Z0-9_-]{1,64}$ ]]; then
@@ -439,6 +452,15 @@ echo -e ">>>> STEP 1 Start >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 if ! id "${MY_RUNNER_USER}" >/dev/null 2>&1; then
     echo "Creating runner user..."
     useradd -m -s /bin/bash "${MY_RUNNER_USER}"
+fi
+
+# Allow the runner to access the Docker daemon when Docker is installed.
+if command -v docker >/dev/null 2>&1; then
+    if getent group docker >/dev/null 2>&1; then
+        usermod -aG docker "${MY_RUNNER_USER}"
+    else
+        echo "Docker is installed, but the 'docker' group does not exist; skipping group assignment."
+    fi
 fi
 
 # Determine the home directory of the runner user.
