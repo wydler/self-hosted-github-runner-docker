@@ -1,0 +1,45 @@
+---
+services:
+  github-runner:
+    image: wydler/runner-images-docker:ubuntu24-latest
+    privileged: true
+    restart: unless-stopped
+
+    environment:
+      GITHUB_SCOPE: org
+      GITHUB_ORGANIZATION: wydler
+      GITHUB_REPOSITORY: wydler/self-hosted-github-runner-docker
+
+      RUNNER_GROUP: Daniel-Docker
+      RUNNER_NAME_PREFIX: "gh-runner-"
+      RUNNER_LABELS: "docker
+
+    secrets:
+      - github_token
+
+    volumes:
+      - ./start-runner.sh:/start-runner.sh:ro
+      - ./install.sh:/install.sh:ro
+
+    command:
+      - bash
+      - /start-runner.sh
+
+    stop_grace_period: 2h
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 2G
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+secrets:
+  github_token:
+    file: ./github_token.txt
