@@ -12,7 +12,7 @@ services:
 
       RUNNER_GROUP: Daniel-Docker
       RUNNER_NAME_PREFIX: "gh-runner-"
-      RUNNER_LABELS: "docker
+      RUNNER_LABELS: "docker"
 
     secrets:
       - github_token
