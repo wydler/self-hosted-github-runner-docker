@@ -134,6 +134,10 @@ Do not commit this file.
 # Installation
 
 Install Docker Engine and, for Compose deployments, the Docker Compose plugin.
+```bash
+curl https://raw.githubusercontent.com/wydler/self-hosted-github-runner-docker/refs/heads/master/misc/docker-shared/01-docker-installation.sh | bash
+```
+
 Clone the repository:
 
 ```bash
